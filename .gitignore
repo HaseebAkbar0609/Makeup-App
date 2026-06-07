@@ -1,0 +1,19 @@
+﻿# Environment and secrets
+.env
+**/.env
+**/firebase-service-account.json
+
+# Node
+**/node_modules/
+
+# Flutter / Dart
+makeup_app/build/
+makeup_app/.dart_tool/
+**/.flutter-plugins-dependencies
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE (optional local)
+.idea/

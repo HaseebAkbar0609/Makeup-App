@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "727999027409",
+    "project_id": "makeupapp-65bac",
+    "storage_bucket": "makeupapp-65bac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:727999027409:android:ab98c2e808cd7d5ac4cdf0",
+        "android_client_info": {
+          "package_name": "com.example.makeup_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOSGGJIbwV-f135rj74pHc78zAy5WMIYY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
