@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../widgets/banner_ad_widget.dart';
 import 'profile_screen.dart';
 import 'favorites_screen.dart';
 import 'settings_screen.dart';
@@ -40,16 +41,22 @@ class _HomeScreenState extends State<HomeScreen> {
       drawer: _buildDrawer(context),
       appBar: _buildAppBar(context),
       body: _pages[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        selectedItemColor: AppTheme.primary,
-        onTap: (index) => setState(() => _currentIndex = index),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.favorite), label: 'Favorites'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.settings), label: 'Settings'),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_currentIndex == 0) const BannerAdWidget(),
+          BottomNavigationBar(
+            currentIndex: _currentIndex,
+            selectedItemColor: AppTheme.primary,
+            onTap: (index) => setState(() => _currentIndex = index),
+            items: const [
+              BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+              BottomNavigationBarItem(
+                  icon: Icon(Icons.favorite), label: 'Favorites'),
+              BottomNavigationBarItem(
+                  icon: Icon(Icons.settings), label: 'Settings'),
+            ],
+          ),
         ],
       ),
       floatingActionButton: _currentIndex == 0 ? FloatingActionButton.extended(

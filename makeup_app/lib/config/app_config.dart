@@ -5,11 +5,12 @@
 /// control. They are read here from `--dart-define` values first, falling back
 /// to a development default only so the project keeps working out of the box.
 ///
-/// Recommended (production) way to run:
-///   flutter run \
-///     --dart-define=GEMINI_API_KEY=xxxx \
-///     --dart-define=XAI_API_KEY=xxxx \
-///     --dart-define=API_BASE_URL=http://10.0.2.2:3000
+/// Recommended (production APK) way to build:
+///   flutter build apk --release \
+///     --dart-define=API_BASE_URL=https://YOUR-APP.onrender.com
+///
+/// Optional client-side Gemini fallback (backend proxy is preferred):
+///     --dart-define=GEMINI_API_KEY=xxxx
 ///
 /// Do not commit real keys. Pass values via --dart-define (see README).
 class AppConfig {

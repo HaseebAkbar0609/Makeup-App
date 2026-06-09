@@ -3,6 +3,7 @@ import '../models/makeup_look_model.dart';
 import '../data/makeup_looks_data.dart';
 import '../services/makeup_looks_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/look_image.dart';
 import 'makeup_look_detail_screen.dart';
 
 class MakeupLookGalleryScreen extends StatefulWidget {
@@ -174,30 +175,28 @@ class _MakeupLookCard extends StatelessWidget {
         child: Stack(
           children: [
             // Image
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                look.lookImageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey[300],
-                    child: const Icon(Icons.image_not_supported),
-                  );
-                },
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: LookImage(
+                  path: look.lookImageUrl,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             // Overlay
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.7),
-                    Colors.transparent,
-                  ],
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.7),
+                      Colors.transparent,
+                    ],
+                  ),
                 ),
               ),
             ),

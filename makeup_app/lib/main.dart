@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -66,8 +68,8 @@ Future<void> main() async {
     AppLogger.w('Notification init failed: $e', tag: 'Startup');
   }
 
-  // Ads (rubric item 11). Fire-and-forget; UI doesn't block on it.
-  AdService.instance.init();
+  // Ads (rubric item 11). Start init early; banner widgets await ensureInitialized().
+  unawaited(AdService.instance.init());
 
   try {
     await favoritesProvider.init();

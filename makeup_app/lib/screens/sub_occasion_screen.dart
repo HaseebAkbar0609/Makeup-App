@@ -8,6 +8,42 @@ import 'gemini_chatbot_screen.dart';
 import 'occasion_product_screen.dart';
 import 'makeup_look_gallery_screen.dart';
 
+/// Maps a sub-occasion display name (e.g. "Work / Office", "Indian Wedding")
+/// to the gallery occasion key used by [makeupLooksByOccasion]. Falls back to
+/// a kebab-cased key so the gallery can still show a graceful empty state for
+/// any unexpected name instead of a dead-end.
+String _occasionKeyFor(String name) {
+  const map = <String, String>{
+    // Daily / Casual
+    'work / office': 'work',
+    'shopping / casual': 'shopping',
+    'weekend brunch': 'weekend',
+    'gym / active': 'gym',
+    // Party
+    'casual party': 'casual-party',
+    'club night': 'club-night',
+    'garden party': 'garden-party',
+    'cocktail party': 'cocktail-party',
+    // Wedding
+    'indian wedding': 'indian-wedding',
+    'italian wedding': 'italian-wedding',
+    'chinese wedding': 'chinese-wedding',
+    'western wedding': 'western-wedding',
+    'beach wedding': 'beach-wedding',
+    'royal wedding': 'royal-wedding',
+  };
+
+  final normalized = name.toLowerCase().trim();
+  final mapped = map[normalized];
+  if (mapped != null) return mapped;
+
+  // Graceful fallback: kebab-case the name.
+  return normalized
+      .replaceAll(RegExp(r'[\s/&]+'), '-')
+      .replaceAll(RegExp(r'-+'), '-')
+      .replaceAll(RegExp(r'^-|-$'), '');
+}
+
 class SubOccasionScreen extends StatefulWidget {
   final String mainOccasion;
   final List<Map<String, dynamic>>? subOccasions;
@@ -84,52 +120,21 @@ class _SubOccasionScreenState extends State<SubOccasionScreen> {
                             );
                           } else if (item is Map<String, dynamic>) {
                             // Handle various occasions with makeup looks gallery
-                            String subOccasionName =
+                            final String subOccasionName =
                                 item['name'] ?? 'Makeup Look';
-                            
-                            // Map occasion names to gallery keys
-                            String occasionKey = subOccasionName
-                                .toLowerCase()
-                                .replaceAll(' / ', '-')
-                                .replaceAll(' & ', '-')
-                                .replaceAll(' ', '-')
-                                .replaceAll('/office', '')
-                                .replaceAll('/casual', '')
-                                .replaceAll('/active', '')
-                                .replaceAll('/brunch', '')
-                                .split('-')
-                                .where((s) => s.isNotEmpty)
-                                .join('-');
 
-                            // Define valid occasion keys
-                            final validOccasions = [
-                              'work',
-                              'shopping',
-                              'weekend',
-                              'gym',
-                              'casual-party',
-                              'club-night',
-                              'garden-party',
-                              'cocktail-party',
-                            ];
+                            final occasionKey =
+                                _occasionKeyFor(subOccasionName);
 
-                            if (validOccasions.contains(occasionKey)) {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => MakeupLookGalleryScreen(
-                                    occasion: occasionKey,
-                                    occasionName: subOccasionName,
-                                  ),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => MakeupLookGalleryScreen(
+                                  occasion: occasionKey,
+                                  occasionName: subOccasionName,
                                 ),
-                              );
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('$subOccasionName - Coming soon!'),
-                                ),
-                              );
-                            }
+                              ),
+                            );
                           }
                         },
                         child: Container(

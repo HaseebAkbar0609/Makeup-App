@@ -15,14 +15,27 @@ class AdService {
   static const String _tag = 'Ads';
 
   bool _initialized = false;
+  Future<void>? _initFuture;
   InterstitialAd? _interstitialAd;
   bool _isLoadingInterstitial = false;
 
   bool get isSupported =>
-      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android ||
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
-  Future<void> init() async {
+  bool get isInitialized => _initialized;
+
+  /// Ensures the Mobile Ads SDK is ready before loading banner/interstitial ads.
+  Future<void> ensureInitialized() async {
+    if (_initialized || !isSupported) return;
+    _initFuture ??= _initInternal();
+    await _initFuture;
+  }
+
+  Future<void> init() => ensureInitialized();
+
+  Future<void> _initInternal() async {
     if (_initialized || !isSupported) return;
     try {
       await MobileAds.instance.initialize();
@@ -31,6 +44,7 @@ class AdService {
       loadInterstitial();
     } catch (e, s) {
       AppLogger.e('Ad init failed', tag: _tag, error: e, stackTrace: s);
+      rethrow;
     }
   }
 

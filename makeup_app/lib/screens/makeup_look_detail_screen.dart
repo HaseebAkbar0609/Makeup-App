@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/makeup_look_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/look_image.dart';
 
 class MakeupLookDetailScreen extends StatefulWidget {
   final MakeupLook makeupLook;
@@ -56,19 +57,11 @@ class _MakeupLookDetailScreenState extends State<MakeupLookDetailScreen> {
                 bottomLeft: Radius.circular(16),
                 bottomRight: Radius.circular(16),
               ),
-              child: Image.network(
-                widget.makeupLook.lookImageUrl,
+              child: LookImage(
+                path: widget.makeupLook.lookImageUrl,
                 height: 350,
+                width: double.infinity,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    height: 350,
-                    color: Colors.grey[300],
-                    child: const Center(
-                      child: Icon(Icons.image_not_supported, size: 64),
-                    ),
-                  );
-                },
               ),
             ),
           ),
@@ -268,18 +261,11 @@ class _ProductTile extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.network(
-            product.productImageUrl,
+          child: LookImage(
+            path: product.productImageUrl,
             height: 130,
             width: double.infinity,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                height: 130,
-                color: Colors.grey[300],
-                child: const Icon(Icons.image_not_supported),
-              );
-            },
           ),
         ),
         const SizedBox(height: 8),

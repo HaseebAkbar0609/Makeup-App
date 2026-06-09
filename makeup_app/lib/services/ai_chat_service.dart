@@ -56,6 +56,7 @@ class AiChatService {
     }
 
     // 1) Preferred path: backend proxy.
+    Object? backendError;
     try {
       final reply = await _viaBackend(trimmed, history);
       if (reply.trim().isNotEmpty) return reply.trim();
@@ -63,12 +64,20 @@ class AiChatService {
       // Backend reached but AI returned a hard error (e.g. blocked content).
       throw AiChatException(e.message);
     } catch (e) {
+      backendError = e;
       AppLogger.w('Backend chat unavailable, using direct Gemini: $e',
           tag: _tag);
     }
 
     // 2) Fallback path: direct Gemini from the device.
-    return _viaGeminiDirect(trimmed, history);
+    try {
+      return await _viaGeminiDirect(trimmed, history);
+    } on AiChatException {
+      if (AppConfig.geminiApiKey.isEmpty) {
+        throw AiChatException(_configurationError(backendError));
+      }
+      rethrow;
+    }
   }
 
   static Future<String> _viaBackend(
@@ -164,6 +173,49 @@ class AiChatService {
 
     AppLogger.e('All AI paths failed', tag: _tag, error: lastError);
     throw AiChatException(_friendlyError(lastError));
+  }
+
+  static String _configurationError(Object? backendError) {
+    final backend = ApiConfig.baseUrl;
+    final errText = backendError?.toString().toLowerCase() ?? '';
+
+    if (ApiConfig.isPlaceholderProductionUrl && !ApiConfig.isLocalDevUrl) {
+      return 'AI is not configured. Edit productionBackendUrl in '
+          'lib/config/api_config.dart (replace YOUR-GLAM-AI-BACKEND with your '
+          'Render service name), or rebuild with '
+          '--dart-define=API_BASE_URL=https://YOUR-APP.onrender.com';
+    }
+
+    if (ApiConfig.isLocalDevUrl) {
+      return 'Cannot reach the backend at $backend. On a physical Android device '
+          'you must use your Render HTTPS URL, not localhost or 10.0.2.2. '
+          'Rebuild the APK with '
+          '--dart-define=API_BASE_URL=https://YOUR-APP.onrender.com '
+          'and set GEMINI_API_KEY on Render (or pass --dart-define=GEMINI_API_KEY=...).';
+    }
+
+    if (errText.contains('backend has no ai key') ||
+        errText.contains('501') ||
+        errText.contains('gemini_api_key is not configured')) {
+      return 'Backend at $backend is reachable but GEMINI_API_KEY is missing. '
+          'Open your Render dashboard → Environment → add GEMINI_API_KEY, then '
+          'redeploy the backend.';
+    }
+
+    if (errText.contains('socket') ||
+        errText.contains('timeout') ||
+        errText.contains('failed host') ||
+        errText.contains('connection') ||
+        errText.contains('network') ||
+        errText.contains('clientexception')) {
+      return 'Cannot reach the backend at $backend. Check that Render is running, '
+          'the URL is correct, and your phone has internet. Rebuild with '
+          '--dart-define=API_BASE_URL=https://YOUR-APP.onrender.com if needed.';
+    }
+
+    return 'AI is not configured. Set GEMINI_API_KEY on your Render backend '
+        '(recommended) or rebuild with --dart-define=GEMINI_API_KEY=... . '
+        'Current backend: $backend';
   }
 
   static String _friendlyError(Object? error) {
